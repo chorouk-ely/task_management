@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow – Task Manager</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet"  href="style.css" />
+</head>
+
+<body>
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                </svg>
+            </div>
+            <h1 class="auth-title" id="authTitle">Welcome back</h1>
+            <p class="auth-sub" id="authSub">Sign in to your TaskFlow account</p>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+                <button class="tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="errorMsg" class="msg error-msg"></div>
+            <div id="successMsg" class="msg success-msg"></div>
+
+            <!-- Register only fields -->
+            <div id="registerFields" style="display:none">
+                <div class="field">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="Ahmed Benali" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Email address</label>
+                <input type="email" id="emailInput" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="passInput" placeholder="••••••••" />
+            </div>
+
+            <div id="confirmField" style="display:none">
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPass" placeholder="••••••••" />
+                </div>
+            </div>
+
+            <button class="btn-primary" id="authBtn" onclick="handleAuth()">Sign in</button>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span>or try demo</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <button class="btn-ghost" onclick="demoLogin()">Continue as guest</button>
+        </div>
+    </div>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div class="dashboard" id="dashboard">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                    </svg>
+                </div>
+                <span class="topbar-title">TaskFlow</span>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                <div class="avatar" id="userAvatar">A</div>
+                <span class="user-name" id="userName">User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Page header -->
+            <div class="page-header">
+                <h2 class="page-title">My Tasks</h2>
+                <button class="add-btn" onclick="openModal()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Add task
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total</div>
+                    <div class="stat-val" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-val pending" id="statPending">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Done</div>
+                    <div class="stat-val done" id="statDone">0</div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search tasks..." oninput="renderTasks()" />
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+                <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+                <button class="filter-btn" onclick="setFilter('done', this)">Completed</button>
+            </div>
+
+            <!-- Task List -->
+            <div class="task-list" id="taskList"></div>
+        </main>
+    </div>
+
+    <!-- ===================== ADD TASK MODAL ===================== -->
+    <div class="modal-bg" id="modalBg" onclick="handleModalBgClick(event)">
+        <div class="modal">
+            <h3 class="modal-title">New task</h3>
+            <div class="field">
+                <label>Task title</label>
+                <input type="text" id="newTaskTitle" placeholder="e.g. Design landing page" />
+            </div>
+            <div class="field">
+                <label>Category</label>
+                <select id="newTaskCategory">
+                    <option value="">None</option>
+                    <option value="work">Work</option>
+                    <option value="personal">Personal</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Due date</label>
+                <input type="date" id="newTaskDueDate" />
+            </div>
+            <div class="field">
+                <label>Status</label>
+                <select id="newTaskStatus">
+                    <option value="pending">Pending</option>
+                    <option value="progress">In Progress</option>
+                    <option value="done">Completed</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="add-btn" onclick="addTask()">Add task</button>
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="app.js"></script>
+</body>
+
+</html>
